@@ -8,7 +8,7 @@
 #include "companions.h"
 
 #define ADD_REASON_DEFAULT 0x2CD419DCu
-#define MAX_PENDING 8
+#define MAX_PENDING 24
 #define MAX_TRACKED 64
 
 enum { SPAWN_PED = 0, SPAWN_VEHICLE = 1, SPAWN_HORSE = 2 };
@@ -95,6 +95,26 @@ void spawner_request_horse(const char *model, bool makePlayerHorse) {
     spawn_ahead(1.5f, 2.6f, &x, &y, &z, &h);
     PendingSpawn *p = queue_spot(SPAWN_HORSE, joaat(model), x, y, z, h, model);
     if (p) p->makePlayerHorse = makePlayerHorse ? 1 : 0;
+}
+
+// Spawn a group in a circle around the player. Refuses when the tracking list
+// has no room, so every spawned ped can still be removed later.
+void spawner_request_ring(const char *const *models, int nmodels, int count,
+                          float radius, uint32_t weapon, int behavior) {
+    int used = 0;
+    for (int i = 0; i < MAX_TRACKED; i++) if (s_tracked[i].handle) used++;
+    for (int i = 0; i < MAX_PENDING; i++) if (s_pending[i].type >= 0) used++;
+    if (used + count > MAX_TRACKED) { ui_notify("too many spawned, remove first"); return; }
+    Vec3 c = entity_coords(player_ped());
+    for (int k = 0; k < count; k++) {
+        float a = 6.2831853f * (float)k / (float)count;
+        PendingSpawn *p = queue_spot(SPAWN_PED, joaat(models[k % nmodels]),
+                                     c.x + cosf(a) * radius, c.y + sinf(a) * radius, c.z,
+                                     0.0f, models[k % nmodels]);
+        if (!p) return;
+        p->weapon = weapon;
+        p->behavior = behavior;
+    }
 }
 
 static void give_npc_weapon(int ped, uint32_t weapon) {

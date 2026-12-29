@@ -4,6 +4,8 @@
 // Ped / animal / vehicle / horse spawner with model streaming and entity tracking.
 void spawner_init(void);
 void spawner_request_ped(const char *model, uint32_t weapon, int behavior);
+void spawner_request_ring(const char *const *models, int nmodels, int count,
+                          float radius, uint32_t weapon, int behavior);
 void spawner_request_vehicle(const char *model);
 void spawner_request_horse(const char *model, bool makePlayerHorse);
 void spawner_tick(void);

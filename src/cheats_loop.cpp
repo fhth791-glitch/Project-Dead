@@ -423,6 +423,14 @@ void cheats_apply_all(void) {
         }
     }
 
+    if (g_feat.hide_npcs) {   // must be repeated every frame
+        NCall(NAT_SET_AMBIENT_PED_DENSITY_MULTIPLIER_THIS_FRAME, fbits(0.0f));
+        NCall(NAT_SET_AMBIENT_HUMAN_DENSITY_MULTIPLIER_THIS_FRAME, fbits(0.0f));
+        NCall(NAT_SET_AMBIENT_ANIMAL_DENSITY_MULTIPLIER_THIS_FRAME, fbits(0.0f));
+        NCall(NAT_SET_SCENARIO_HUMAN_DENSITY_MULTIPLIER_THIS_FRAME, fbits(0.0f));
+        NCall(NAT_SET_SCENARIO_ANIMAL_DENSITY_MULTIPLIER_THIS_FRAME, fbits(0.0f));
+    }
+
     if (g_feat.blackout) {
         if (!prev.blackout) {
             NCall(NAT_DISPLAY_RADAR, (uint32_t)0);
@@ -505,6 +513,7 @@ void cheats_disable_all(void) {
     g_feat.freeze_time = 0;
     g_feat.gravity_mode = 0;
     g_feat.blackout = 0;
+    g_feat.hide_npcs = 0;
     g_feat.vehicle_god = 0;
     g_feat.vehicle_speed_boost = 0;
     g_feat.vehicle_auto_repair = 0;

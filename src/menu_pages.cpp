@@ -292,6 +292,7 @@ static void page_world(void) {
     ui_toggle("Lock Weather", &g_feat.lock_weather);
     ui_scroll_opt("Gravity", &g_feat.gravity_mode, kGravityLabels, 3);
     ui_toggle("Blackout Mode", &g_feat.blackout);
+    ui_toggle("Hide NPCs & Animals", &g_feat.hide_npcs);
     ui_action("Clear Area (50m)", action_clear_area);
 }
 
@@ -328,6 +329,55 @@ static void page_ped_spawner(void) {
     ui_submenu("Story / RDO NPCs with Loadout", page_npc_spawn);
 }
 
+// ---- [12] Party & Fun ----
+static void act_animal_parade(void) {
+    static const char *const models[] = {
+        "a_c_bear_01", "a_c_buffalo_01", "a_c_panther_01", "a_c_cougar_01",
+        "a_c_wolf_medium", "a_c_buck_01", "a_c_elk_01", "a_c_moose_01",
+        "a_c_fox_01", "a_c_alligator_03",
+    };
+    spawner_request_ring(models, 10, 10, 14.0f, 0, 0);
+}
+static void act_party_crowd(void) {
+    static const char *const models[] = { "mp_male", "mp_female", "cs_mp_bountyhunter", "cs_vampire" };
+    spawner_request_ring(models, 4, 8, 5.0f, 0, 0);
+}
+static void act_bodyguard_army(void) {
+    static const char *const models[] = { "cs_pinkertongoon", "cs_mp_bountyhunter" };
+    spawner_request_ring(models, 2, 7, 4.0f, joaat("weapon_repeater_winchester"), 1);
+}
+static void act_night_party(void) {
+    g_feat.hour = 22;
+    g_feat.minute = 0;
+    action_apply_time();
+    act_party_crowd();
+}
+static void sky_effect(bool lightning) {
+    Vec3 c = entity_coords(player_ped());
+    static const float dx[] = { 12.0f, -12.0f, 0.0f, 0.0f, 9.0f, -9.0f };
+    static const float dy[] = { 0.0f, 0.0f, 12.0f, -12.0f, 9.0f, -9.0f };
+    for (int i = 0; i < 6; i++) {
+        float x = c.x + dx[i], y = c.y + dy[i], z = c.z + 25.0f;
+        if (lightning)
+            NCall(NAT_FORCE_LIGHTNING_FLASH_AT_COORDS, fbits(x), fbits(y), fbits(c.z), fbits(1.0f));
+        else   // high above the player, zero damage
+            NCall(NAT_ADD_EXPLOSION, fbits(x), fbits(y), fbits(z), (uint32_t)25,
+                  fbits(0.0f), (uint32_t)1, (uint32_t)0, fbits(0.0f));
+    }
+}
+static void act_sky_show(void)  { sky_effect(false); }
+static void act_lightning(void) { sky_effect(true); }
+static void page_party(void) {
+    ui_title("12. Party & Fun");
+    ui_action("Animal Parade (10)", act_animal_parade);
+    ui_action("Party Crowd (8)", act_party_crowd);
+    ui_action("Night Party", act_night_party);
+    ui_action("Bodyguard Army (7)", act_bodyguard_army);
+    ui_action("Sky Explosions Show", act_sky_show);
+    ui_action("Lightning Show", act_lightning);
+    ui_action("Remove All Spawned", spawner_clear_all);
+}
+
 // ---- [10] Economy, Items & Unlocks ----
 static void page_economy(void) {
     ui_title("10. Economy, Items & Unlocks");
@@ -358,7 +408,7 @@ static void page_recovery(void) {
 }
 
 void pages_build_root(void) {
-    ui_title("RDR2 Offline Sandbox v1.32");
+    ui_title("AL HARBI");
     ui_submenu("1. Self & Player", page_player);
     ui_submenu("2. Weapons & Combat", page_weapons);
     ui_submenu("3. Gang & AI Companions", page_companions);
@@ -370,4 +420,5 @@ void pages_build_root(void) {
     ui_submenu("9. Ped & Animal Spawner", page_ped_spawner);
     ui_submenu("10. Economy, Items & Unlocks", page_economy);
     ui_submenu("11. Recovery, Debug & Settings", page_recovery);
+    ui_submenu("12. Party & Fun", page_party);
 }

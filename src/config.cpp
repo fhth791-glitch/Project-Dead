@@ -45,6 +45,7 @@ static const ConfigField kFields[] = {
     { "minute", offsetof(FeatureState, minute) },
     { "freeze_time", offsetof(FeatureState, freeze_time) },
     { "gravity_mode", offsetof(FeatureState, gravity_mode) },
+    { "hide_npcs", offsetof(FeatureState, hide_npcs) },
     { "blackout", offsetof(FeatureState, blackout) },
     { "vehicle_god", offsetof(FeatureState, vehicle_god) },
     { "vehicle_speed_boost", offsetof(FeatureState, vehicle_speed_boost) },

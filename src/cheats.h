@@ -15,7 +15,7 @@ struct FeatureState {
     // [3] companions
     int companion_loadout, auto_companion_horses;
     // [7] world
-    int weather_idx, lock_weather, hour, minute, freeze_time, gravity_mode, blackout;
+    int weather_idx, lock_weather, hour, minute, freeze_time, gravity_mode, blackout, hide_npcs;
     // [6] vehicles
     int vehicle_god, vehicle_speed_boost, vehicle_auto_repair, vehicle_tint;
     // [9] ped spawner
